@@ -1,0 +1,14 @@
+{
+  "app_title": "Inbox Assistant",
+  "placeholder": "Ask about your emails...",
+  "summarize": "Summarize",
+  "last_day": "Last 1 day",
+  "last_2days": "Last 2 days",
+  "last_5days": "Last 5 days",
+  "last_week": "Last 7 days",
+  "sync_inbox": "Sync Inbox",
+  "syncing": "Syncing...",
+  "no_emails": "No emails synced yet. Click Sync Inbox to start.",
+  "sources": "Sources",
+  "sign_in": "Sign in with Microsoft"
+}

@@ -1,0 +1,76 @@
+# Requires the NGINX Ingress Controller to be installed in the cluster.
+# Install with:
+#   helm upgrade --install ingress-nginx ingress-nginx \
+#     --repo https://kubernetes.github.io/ingress-nginx \
+#     --namespace ingress-nginx --create-namespace
+#
+# TLS secret — create once from your internal CA cert/key:
+#   kubectl create secret tls email-assistant-tls \
+#     --cert=path/to/internal.crt \
+#     --key=path/to/internal.key \
+#     --namespace email-assistant
+#
+# Update 'host' below and AZURE_REDIRECT_URI in secret.yaml to match your domain.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: email-assistant
+  namespace: email-assistant
+  annotations:
+    # Force all HTTP traffic to HTTPS
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # Forward client IP so backend logs real addresses
+    nginx.ingress.kubernetes.io/use-forwarded-headers: "true"
+    # Generous timeouts for RAG/LLM responses which can take several seconds
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    # Allow reasonably sized email payloads
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - inboxassistant.internal.yourcompany.com
+      secretName: email-assistant-tls
+  rules:
+    - host: inboxassistant.internal.yourcompany.com
+      http:
+        paths:
+          # ── Backend routes ─────────────────────────────────────────────────
+          # More-specific Prefix paths are matched before the '/' catch-all.
+          - path: /auth
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 8000
+          - path: /email
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 8000
+          - path: /chat
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 8000
+          - path: /health
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 8000
+          # ── Frontend catch-all ──────────────────────────────────────────────
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: email-assistant
+  labels:
+    app: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      # Spread pods across nodes for availability
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: backend
+      containers:
+        - name: backend
+          # Replace REGISTRY with your container registry, e.g.:
+          #   ghcr.io/your-org/email-assistant-backend:1.0.0
+          #   your-registry.internal/email-assistant-backend:latest
+          image: REGISTRY/email-assistant-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8000
+          # All secrets injected from the k8s Secret — nothing baked into the image
+          envFrom:
+            - secretRef:
+                name: email-assistant-secrets
+          # The multilingual-e5-large model is baked into the image (~560 MB).
+          # The first pod start after a node pull takes ~60-90 s to initialise.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            failureThreshold: 6    # allow up to 60 extra seconds
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "2Gi"   # e5-large needs ~1.5 GB at inference time
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"

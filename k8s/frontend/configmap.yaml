@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-nginx-conf
+  namespace: email-assistant
+data:
+  # Mounted at /etc/nginx/conf.d/default.conf via subPath volumeMount.
+  # Only serves static assets — the Ingress handles routing /auth /email /chat
+  # to the backend, so this config has no backend proxy directives.
+  nginx.conf: |
+    server {
+        listen 80;
+        root /usr/share/nginx/html;
+        index index.html;
+
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+        # SPA fallback: unknown paths serve index.html (client-side routing)
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+
+        # Long-lived cache for hashed asset files (JS/CSS bundles from Vite)
+        location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+        }
+
+        # No caching for index.html so new deployments are picked up immediately
+        location = /index.html {
+            add_header Cache-Control "no-store, no-cache";
+        }
+    }

@@ -1,0 +1,24 @@
+# Apply the entire stack with a single command:
+#   kubectl apply -k k8s/
+#
+# Recommended apply order (handled automatically by kustomize):
+#   1. namespace   → must exist before anything else
+#   2. secret      → needed by backend pods at start
+#   3. qdrant      → backend depends on it being ready
+#   4. backend     → chat/email endpoints
+#   5. frontend    → static SPA
+#   6. ingress     → external entry point
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - secret.yaml
+  - qdrant/statefulset.yaml
+  - qdrant/service.yaml
+  - backend/deployment.yaml
+  - backend/service.yaml
+  - backend/hpa.yaml
+  - frontend/configmap.yaml
+  - frontend/deployment.yaml
+  - frontend/service.yaml
+  - ingress.yaml

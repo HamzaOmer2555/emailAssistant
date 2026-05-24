@@ -1,0 +1,38 @@
+# requirements.txt
+
+# Web framework
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+
+# On-premises Exchange (EWS)
+exchangelib==5.4.2
+
+# LangChain ecosystem
+langchain==0.3.7
+langchain-community==0.3.7
+langchain-core==0.3.17
+langgraph==0.2.39
+langchain-openai==0.2.9
+
+# Embeddings
+sentence-transformers==3.3.0
+# torch is pre-installed separately via:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# (CPU-only build; swap for GPU build if CUDA is available)
+# torch==2.12.0+cpu
+
+# Vector store
+qdrant-client==1.11.3
+
+# LLM client (OpenAI-compatible)
+openai==1.54.3
+
+# Utilities
+python-dotenv==1.0.1
+pydantic==2.9.2
+pydantic-settings==2.6.0
+python-jose[cryptography]==3.3.0
+httpx==0.27.2
+aiofiles==24.1.0
+python-multipart==0.0.12
+cryptography==43.0.3
